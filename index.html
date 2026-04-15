@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SOVEREIGN — KING TATE</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Rajdhani:wght@400;500;600&family=Share+Tech+Mono&display=swap');
+        
+        :root {
+            --void: #000005;
+            --purple: #7000ff;
+            --mana: #4488ff;
+            --softwhite: #e8e8ff;
+            --gold: #ffcc44;
+            --green: #00ff88;
+            --pink: #ff2878;
+        }
+        
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: var(--void);
+            color: var(--softwhite);
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+        
+        #loader {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--void);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: opacity 0.6s ease;
+        }
+        
+        .gate {
+            width: 180px;
+            height: 180px;
+            position: relative;
+            margin-bottom: 40px;
+        }
+        
+        .ring {
+            position: absolute;
+            border: 3px solid var(--purple);
+            border-radius: 50%;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            animation: ringExpand 3s infinite ease-out;
+            box-shadow: 0 0 30px var(--purple);
+        }
+        
+        .ring1 { width: 180px; height: 180px; animation-delay: 0s; }
+        .ring2 { width: 140px; height: 140px; animation-delay: 0.4s; border-color: var(--mana); }
+        .ring3 { width: 100px; height: 100px; animation-delay: 0.8s; }
+        
+        .core {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 40px; height: 40px;
+            background: radial-gradient(circle, var(--mana) 0%, var(--purple) 100%);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 60px var(--purple), 0 0 100px var(--mana);
+            animation: corePulse 2s infinite;
+        }
+        
+        .orbit-dot {
+            position: absolute;
+            width: 8px; height: 8px;
+            background: var(--softwhite);
+            border-radius: 50%;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            animation: orbit 4s linear infinite;
+            box-shadow: 0 0 15px var(--gold);
+        }
+        
+        @keyframes ringExpand {
+            0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0.9; }
+            100% { transform: translate(-50%, -50%) scale(1.8); opacity: 0; }
+        }
+        
+        @keyframes corePulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.15); }
+        }
+        
+        @keyframes orbit {
+            0% { transform: translate(-50%, -50%) rotate(0deg) translateX(90px) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg) translateX(90px) rotate(-360deg); }
+        }
+        
+        .mana-particle {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: var(--mana);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--mana);
+            animation: floatUp 6s linear infinite;
+            opacity: 0.6;
+        }
+        
+        #app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+        
+        .hunter-card {
+            background: linear-gradient(180deg, rgba(112,0,255,0.15), transparent);
+            border-bottom: 2px solid var(--purple);
+            padding: 16px 12px 12px;
+            position: relative;
+            z-index: 100;
+        }
+        
+        .hunter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .hunter-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+        
+        .hunter-class {
+            font-size: 13px;
+            color: var(--mana);
+            letter-spacing: 1px;
+        }
+        
+        .level-rank {
+            text-align: right;
+        }
+        
+        .level-num {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--gold);
+            line-height: 1;
+        }
+        
+        .rank-badge {
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: rgba(255,204,68,0.2);
+            color: var(--gold);
+            display: inline-block;
+        }
+        
+        .stats-row {
+            display: flex;
+            gap: 8px;
+            margin: 12px 0;
+        }
+        
+        .stat-box {
+            flex: 1;
+            background: rgba(68,136,255,0.1);
+            border: 1px solid var(--mana);
+            border-radius: 8px;
+            padding: 8px 6px;
+            text-align: center;
+            font-size: 13px;
+        }
+        
+        .stat-label { font-size: 10px; color: var(--mana); }
+        .stat-value { font-family: 'Share Tech Mono', monospace; font-size: 18px; color: var(--softwhite); }
+        
+        .xp-bar-container {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .xp-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--purple), var(--mana), var(--softwhite));
+            box-shadow: 0 0 12px var(--purple);
+            transition: width 0.6s ease;
+        }
+        
+        .chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        
+        .chip {
+            background: rgba(0,0,0,0.6);
+            border: 1px solid;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .tab-bar {
+            display: flex;
+            overflow-x: auto;
+            background: rgba(0,0,0,0.7);
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(112,0,255,0.3);
+            scrollbar-width: none;
+        }
+        
+        .tab-bar::-webkit-scrollbar { display: none; }
+        
+        .tab {
+            padding: 10px 18px;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--softwhite);
+            opacity: 0.7;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            color: var(--purple);
+            opacity: 1;
+            border-bottom: 3px solid var(--purple);
+        }
+        
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            padding-bottom: 90px;
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 68px;
+            background: rgba(0,0,0,0.95);
+            border-top: 2px solid var(--purple);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 200;
+        }
+        
+        .nav-item {
+            text-align: center;
+            color: var(--softwhite);
+            font-size: 10px;
+            opacity: 0.6;
+        }
+        
+        .nav-item.active { color: var(--purple); opacity: 1; }
+        
+        .nav-icon {
+            font-size: 22px;
+            margin-bottom: 2px;
+        }
+        
+        button, input[type="text"], textarea {
+            background: rgba(112,0,255,0.15);
+            color: var(--softwhite);
+            border: 1px solid var(--purple);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+        }
+        
+        .btn-pink { background: rgba(255,40,120,0.2); border-color: var(--pink); color: var(--pink); }
+        .btn-green { background: rgba(0,255,136,0.2); border-color: var(--green); color: var(--green); }
+        
+        .quest {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(112,0,255,0.3);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .quest.completed {
+            border-color: var(--green);
+            background: rgba(0,255,136,0.08);
+            opacity: 0.85;
+        }
+        
+        .card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(112,0,255,0.4);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .error-bar {
+            position: fixed;
+            bottom: 70px;
+            left: 0;
+            right: 0;
+            background: #c00;
+            color: white;
+            padding: 10px 12px;
+            font-size: 13px;
+            text-align: center;
+            z-index: 99999;
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: rgba(0,255,136,0.2);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--green);
+            transition: width 0.4s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- LOADING SCREEN -->
+    <div id="loader">
+        <div class="gate">
+            <div class="ring ring1"></div>
+            <div class="ring ring2"></div>
+            <div class="ring ring3"></div>
+            <div class="core"></div>
+            <div class="orbit-dot"></div>
+        </div>
+        <div style="font-family:'Orbitron',sans-serif; font-size:28px; letter-spacing:4px; margin-bottom:12px; color:var(--purple);">SYSTEM ONLINE</div>
+        <div style="font-family:'Orbitron',sans-serif; font-size:42px; font-weight:700; color:var(--softwhite); text-shadow:0 0 30px var(--purple); margin-bottom:20px;">SOVEREIGN</div>
+        <div style="font-size:18px; color:var(--mana); margin-bottom:30px;">HUNTER: KING TATE</div>
+        
+        <div style="width:280px; background:rgba(112,0,255,0.1); border:1px solid var(--purple); border-radius:12px; padding:16px; margin-bottom:30px;">
+            <div style="color:var(--softwhite); font-size:14px; text-align:center; line-height:1.4;">
+                A new daily quest has arrived.<br>The gate is open.<br><span style="color:var(--green);">Amour and Sire are watching.</span>
+            </div>
+        </div>
+        
+        <div id="daily-quote" style="max-width:260px; text-align:center; font-size:15px; color:#aaa; margin-bottom:40px; font-style:italic;"></div>
+        
+        <div style="width:220px; height:4px; background:rgba(255,255,255,0.1); border-radius:2px; overflow:hidden;">
+            <div id="loader-progress" style="width:0%; height:100%; background:linear-gradient(90deg,var(--purple),var(--mana)); transition:width 3.5s linear;"></div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app">
+        <!-- HUNTER CARD -->
+        <div class="hunter-card" id="hunter-card">
+            <div class="hunter-header">
+                <div>
+                    <div class="hunter-name">KING TATE</div>
+                    <div class="hunter-class">◈ SOVEREIGN HUNTER · BUILDER · FATHER</div>
+                </div>
+                <div class="level-rank">
+                    <div class="level-num" id="level-num">6</div>
+                    <div class="rank-badge" id="rank-badge">A-RANK</div>
+                </div>
+            </div>
+            
+            <div class="stats-row">
+                <div class="stat-box"><div class="stat-label">STR</div><div class="stat-value" id="str-stat">45</div></div>
+                <div class="stat-box"><div class="stat-label">INT</div><div class="stat-value" id="int-stat">52</div></div>
+                <div class="stat-box"><div class="stat-label">END</div><div class="stat-value" id="end-stat">41</div></div>
+                <div class="stat-box"><div class="stat-label">CHA</div><div class="stat-value" id="cha-stat">48</div></div>
+            </div>
+            
+            <div class="xp-bar-container">
+                <div class="xp-bar" id="xp-bar" style="width:65%;"></div>
+            </div>
+            
+            <div class="chips" id="chips"></div>
+            
+            <div style="display:flex; gap:12px; margin-top:12px; font-size:13px; justify-content:space-between; color:#aaa;">
+                <div>HUNT: <span id="hunt-score" style="color:var(--pink);">1420</span></div>
+                <div>BODY: <span id="body-score" style="color:var(--green);">820</span></div>
+                <div>MIND: <span id="mind-score" style="color:var(--mana);">1050</span></div>
+            </div>
+        </div>
+
+        <!-- TOP TAB BAR -->
+        <div class="tab-bar" id="tab-bar"></div>
+
+        <!-- CONTENT AREA -->
+        <div class="content" id="content-area"></div>
+
+        <!-- BOTTOM NAV -->
+        <div class="bottom-nav" id="bottom-nav"></div>
+    </div>
+
+    <!-- GLOBAL ERROR BAR -->
+    <div class="error-bar" id="error-bar"></div>
+
+    <script>
+        // STATE
+        var S = {
+            version: "v3-full",
+            completed: {},
+            completedDate: {},
+            bonusXP: 95,
+            bonusTodayXP: 0,
+            streak: 2,
+            dmCount: 0,
+            hijackCount: 0,
+            energyRating: 7,
+            p1: "50 DMs", p2: "Post for India", p3: "Log revenue",
+            dailyRating: 8,
+            ivyGreenSaved: 1250,
+            dadRetirement: 450,
+            revenueLog: [],
+            journalEntries: [],
+            shadowLogs: [],
+            boysLetters: [],
+            creators: {
+                india: { postedToday: true, revenue: 2000, signed: true },
+                jada: { postedToday: false, revenue: 0, signed: true }
+            },
+            momentum: 72,
+            lawsChecked: {}
+        };
+
+        var currentTab = "BRIEFING";
+        var tabs = ["BRIEFING","THE HUNT","EMPIRE","BODY","MIND","LEGACY","BOND","VAULT","THE CODE","JOURNAL","SOVEREIGN"];
+        
+        var dailyQuotes = [
+            "Arise. The shadow monarch does not sleep in.",
+            "Amour and Sire are watching. Build worthy of their eyes.",
+            "Law X: Show up especially when it’s hard.",
+            "$2,000 is where you start. Not where you stay.",
+            "The impossible is what people called it before you did it.",
+            "Your father’s retirement is funded by your consistency today.",
+            "Hailey is showing up. So are you. Keep going."
+        ];
+
+        var boysPrompts = [
+            "Amour will ask you one day: what did you do when it was hard? What will you tell him?",
+            "Sire is watching you right now. What is he seeing?",
+            "The version of you Amour and Sire will brag about — what does he do today?",
+            "Everything you build is going to them. Does today reflect that?",
+            "They can’t speak for themselves yet. You speak for them through your actions.",
+            "One day they’ll be men. What are you teaching them right now?",
+            "You said your sons come first. Law II. Is that true today?"
+        ];
+
+        function getTodayKey() {
+            var d = new Date();
+            return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem("sovereign_v3_full", JSON.stringify(S));
+            } catch(e) {}
+        }
+
+        function loadState() {
+            try {
+                var saved = localStorage.getItem("sovereign_v3_full");
+                if (saved) {
+                    var parsed = JSON.parse(saved);
+                    S = Object.assign(S, parsed);
+                }
+            } catch(e) {}
+        }
+
+        function calculateTotalXP() {
+            var sum = (S.bonusXP || 0) + (S.bonusTodayXP || 0);
+            for (var key in (S.completed || {})) {
+                if (S.completed[key]) sum += 200;
+            }
+            return sum;
+        }
+
+        function getCurrentLevel() {
+            return Math.floor(calculateTotalXP() / 200) + 1;
+        }
+
+        function getRank() {
+            var lvl = getCurrentLevel();
+            if (lvl <= 4) return "E-RANK";
+            if (lvl <= 9) return "D-RANK";
+            if (lvl <= 14) return "C-RANK";
+            if (lvl <= 19) return "B-RANK";
+            if (lvl <= 29) return "A-RANK";
+            if (lvl <= 49) return "S-RANK";
+            if (lvl <= 74) return "NATIONAL LEVEL";
+            return "SHADOW MONARCH";
+        }
+
+        function renderHunterCard() {
+            var lvl = getCurrentLevel();
+            var rank = getRank();
+            var xp = calculateTotalXP();
+            var xpInLevel = xp % 200;
+            var percent = Math.floor((xpInLevel / 200) * 100) || 45;
+            
+            document.getElementById("level-num").innerHTML = lvl;
+            document.getElementById("rank-badge").innerHTML = rank;
+            document.getElementById("xp-bar").style.width = percent + "%";
+            
+            document.getElementById("str-stat").innerHTML = "45";
+            document.getElementById("int-stat").innerHTML = "52";
+            document.getElementById("end-stat").innerHTML = "41";
+            document.getElementById("cha-stat").innerHTML = "48";
+            
+            var chipsHTML = "";
+            chipsHTML += '<div class="chip" style="border-color:#ffcc44;color:#ffcc44;">🔥 ' + (S.streak||2) + ' STREAK</div>';
+            chipsHTML += '<div class="chip" style="border-color:#4488ff;color:#4488ff;">⚡ ' + ((S.bonusTodayXP||0) + (S.dmCount||0)) + ' TODAY</div>';
+            chipsHTML += '<div class="chip" style="border-color:#00ff88;color:#00ff88;">✓ ' + Object.keys(S.completed||{}).length + ' DONE</div>';
+            
+            var mom = S.momentum || 72;
+            var momColor = mom < 40 ? "#ff0000" : (mom < 70 ? "#ffcc44" : "#00ff88");
+            var momLabel = mom < 40 ? "COLD" : (mom < 70 ? "BUILDING" : "SOVEREIGN PACE");
+            chipsHTML += '<div class="chip" style="border-color:' + momColor + ';color:' + momColor + ';">' + mom + '% ' + momLabel + '</div>';
+            
+            document.getElementById("chips").innerHTML = chipsHTML;
+            
+            document.getElementById("hunt-score").innerHTML = "1420";
+            document.getElementById("body-score").innerHTML = "820";
+            document.getElementById("mind-score").innerHTML = "1050";
+        }
+
+        function renderTabBar() {
+            var html = "";
+            for (var i = 0; i < tabs.length; i++) {
+                var t = tabs[i];
+                var active = (t === currentTab) ? ' active' : '';
+                html += '<div class="tab' + active + '" onclick="switchTab(\'' + t + '\')">' + t + '</div>';
+            }
+            document.getElementById("tab-bar").innerHTML = html;
+        }
+
+        function renderBottomNav() {
+            var icons = ["BRIEFING","THE HUNT","EMPIRE","BODY","MIND"];
+            var html = "";
+            for (var i = 0; i < icons.length; i++) {
+                var t = icons[i];
+                var active = (t === currentTab) ? ' active' : '';
+                html += '<div class="nav-item' + active + '" onclick="switchTab(\'' + t + '\')"><div class="nav-icon">◉</div><div>' + t.split(" ")[0] + '</div></div>';
+            }
+            document.getElementById("bottom-nav").innerHTML = html;
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            renderTabBar();
+            renderBottomNav();
+            renderCurrentTab();
+        }
+
+        function renderBriefing() {
+            var day = new Date().getDay();
+            var html = "";
+            
+            html += '<div style="background:rgba(0,255,136,0.08); border:1px solid #00ff88; border-radius:12px; padding:18px; margin-bottom:24px; text-align:center; font-size:15px; line-height:1.5;">';
+            html += boysPrompts[day % boysPrompts.length];
+            html += '</div>';
+            
+            html += '<div class="card">';
+            html += '<div style="color:#ffcc44; font-size:13px; margin-bottom:8px;">INTELLIGENT ALERT</div>';
+            html += '<div style="font-size:14px;">Momentum at 72% — strong execution. India posted today. Jada needs a post before 1PM. DMs flowing well. Keep the gate open Hunter.</div>';
+            html += '</div>';
+            
+            html += '<div class="card">';
+            html += '<div style="color:var(--purple); margin-bottom:12px;">MORNING CHECK-IN</div>';
+            html += '<div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">';
+            for (var i = 1; i <= 10; i++) {
+                var active = (S.energyRating === i) ? ' style="background:var(--green);color:#000;"' : '';
+                html += '<button onclick="setEnergy(' + i + ')"' + active + '>' + i + '</button>';
+            }
+            html += '</div>';
+            html += '<input type="text" id="p1" placeholder="Priority 1" style="width:100%; margin-bottom:8px;" value="' + (S.p1||"") + '">';
+            html += '<input type="text" id="p2" placeholder="Priority 2" style="width:100%; margin-bottom:8px;" value="' + (S.p2||"") + '">';
+            html += '<input type="text" id="p3" placeholder="Priority 3" style="width:100%; margin-bottom:16px;" value="' + (S.p3||"") + '">';
+            html += '<button onclick="lockInDay()" class="btn-green" style="width:100%;">LOCK IN THE DAY (+25 XP)</button>';
+            html += '</div>';
+            
+            var ivyPercent = Math.min(100, Math.floor((S.ivyGreenSaved / 4000) * 100));
+            html += '<div class="card">';
+            html += '<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;"><span>Ivy Green — Hackensack NJ</span><span>$' + S.ivyGreenSaved + ' / $4000</span></div>';
+            html += '<div class="progress-bar"><div class="progress-fill" style="width:' + ivyPercent + '%"></div></div>';
+            html += '</div>';
+            
+            document.getElementById("content-area").innerHTML = html;
+        }
+
+        function setEnergy(val) {
+            S.energyRating = val;
+            saveState();
+            renderHunterCard();
+        }
+
+        function lockInDay() {
+            S.p1 = document.getElementById("p1").value || S.p1;
+            S.p2 = document.getElementById("p2").value || S.p2;
+            S.p3 = document.getElementById("p3").value || S.p3;
+            S.bonusTodayXP = (S.bonusTodayXP||0) + 25;
+            saveState();
+            renderHunterCard();
+            alert("Day locked in for Amour and Sire. +25 XP awarded.");
+        }
+
+        function renderHunt() {
+            var html = "";
+            
+            html += '<div style="text-align:center; margin-bottom:30px;">';
+            html += '<div style="font-size:62px; font-family:\'Orbitron\',sans-serif; color:var(--pink); line-height:1;" id="dm-count">' + (S.dmCount||0) + '</div>';
+            html += '<div style="color:var(--pink); font-size:15px; margin-bottom:20px;">DMs TODAY — 50 GOAL</div>';
+            
+            html += '<div style="display:flex; gap:12px; justify-content:center; margin-bottom:20px;">';
+            html += '<button onclick="addDM(1)" class="btn-pink">+1</button>';
+            html += '<button onclick="addDM(5)" class="btn-pink">+5</button>';
+            html += '<button onclick="addDM(10)" class="btn-pink">+10</button>';
+            html += '<button onclick="resetDM()" style="background:rgba(200,0,0,0.2);border-color:#c00;">RESET</button>';
+            html += '</div>';
+            
+            var dmPercent = Math.min(100, Math.floor(((S.dmCount||0) / 50) * 100));
+            html += '<div class="progress-bar"><div class="progress-fill" style="background:var(--pink);width:' + dmPercent + '%"></div></div>';
+            html += '<div style="text-align:center; margin-top:6px; font-size:13px;">' + (S.dmCount||0) + ' / 50 (' + dmPercent + '%)</div>';
+            html += '</div>';
+            
+            html += '<div style="margin:30px 0 10px; color:var(--mana);">HUNT QUESTS</div>';
+            html += createQuest("10 DMs before noon", "dm10");
+            html += createQuest("Post for India before 1PM", "postindia");
+            html += createQuest("Post for Jada before 1PM", "postjada");
+            html += createQuest("Check analytics both accounts", "analytics");
+            html += createQuest("Follow up every warm lead", "followups");
+            
+            document.getElementById("content-area").innerHTML = html;
+        }
+
+        function createQuest(text, id) {
+            var completed = S.completed && S.completed[id] ? ' completed' : '';
+            return '<div class="quest' + completed + '" onclick="toggleQuest(this, \'' + id + '\')"><span>' + text + '</span><span style="color:var(--green);">+200 XP</span></div>';
+        }
+
+        function addDM(n) {
+            S.dmCount = (S.dmCount||0) + n;
+            S.bonusTodayXP = (S.bonusTodayXP||0) + n;
+            if (S.dmCount >= 50) S.bonusTodayXP += 50;
+            saveState();
+            renderHunterCard();
+            renderCurrentTab();
+        }
+
+        function resetDM() {
+            S.dmCount = 0;
+            saveState();
+            renderHunterCard();
+            renderCurrentTab();
+        }
+
+        function toggleQuest(el, id) {
+            if (!S.completed) S.completed = {};
+            if (S.completed[id]) {
+                delete S.completed[id];
+                el.classList.remove("completed");
+            } else {
+                S.completed[id] = true;
+                el.classList.add("completed");
+                S.bonusTodayXP = (S.bonusTodayXP||0) + 200;
+            }
+            saveState();
+            renderHunterCard();
+        }
+
+        function renderEmpire() {
+            var html = '<div class="card"><div style="color:var(--gold);margin-bottom:12px;">VELDT MANAGEMENT</div>';
+            html += '<div>Creators Signed: 2 / 8-10</div>';
+            html += '<div>Combined Revenue: $2,000</div>';
+            html += '<div>Veldt 35% Cut: $700</div></div>';
+            
+            html += '<div class="card">';
+            html += '<div style="display:flex;justify-content:space-between;margin-bottom:12px;"><span>INDIA @indianiorxo</span><span style="color:var(--green);">Signed</span></div>';
+            html += '<div>Revenue: $2,000 / $5,000 goal</div>';
+            html += '<div class="progress-bar"><div class="progress-fill" style="width:40%"></div></div>';
+            html += '</div>';
+            
+            html += '<div class="card">';
+            html += '<div style="display:flex;justify-content:space-between;margin-bottom:12px;"><span>JADA (Destiny)</span><span style="color:var(--green);">Signed</span></div>';
+            html += '<div>Revenue: $0 / $5,000 goal</div>';
+            html += '<div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>';
+            html += '</div>';
+            
+            document.getElementById("content-area").innerHTML = html;
+        }
+
+        function renderBody() {
+            var html = '<div style="color:var(--green);margin-bottom:12px;">BODY QUESTS</div>';
+            html += createQuest("Physical training any form", "training");
+            html += createQuest("Stretch or mobility 10 min", "stretch");
+            html += createQuest("Walk outside 20 min", "walk");
+            html += createQuest("3 real meals", "meals");
+            html += createQuest("8+ glasses of water", "water");
+            html += createQuest("In bed by midnight", "bedtime");
+            document.getElementById("content-area").innerHTML = html;
+        }
+
+        function renderMind() {
+            var html = '<div style="color:var(--mana);margin-bottom:12px;">MIND QUESTS</div>';
+            html += createQuest("5 min morning intention (no phone)", "intention");
+            html += createQuest("Zero doom-scrolling before noon", "noscroll");
+            html += createQuest("1 hour deep focus", "focus");
+            html += createQuest("Read or listen 20 min", "read");
+            html += createQuest("Named 3 gratitudes", "gratitude");
+            document.getElementById("content-area").innerHTML = html;
+        }
+
+        function renderLegacy() {
+            var html = '<div style="color:var(--gold);margin-bottom:12px;">LEGACY — FOR AMOUR & SIRE</div>';
+            html += createQuest("Present 1-on-1 with Amour 15+ min", "amourtime");
+            html += createQuest("Present 1-on-1 with Sire 15+ min", "siretime");
+            html += createQuest("Read or told a story to the boys", "story");
+            html += createQuest("NJ Legal Services custody filing — CRITICAL", "custody");
+            html += '<div class="card" style="margin-top:20px;">';
+            html += '<div style="margin-bottom:8px;">Freedom Milestones</div>';
+            html += '<div onclick="alert(\'Marked complete +50 XP\');" style="padding:10px;border:1px solid var(--gold);border-radius:8px;margin-bottom:8px;cursor:pointer;">Move into Ivy Green Hackensack NJ</div>';
+            html += '</div>';
+            document.getElementById("content-area").innerHTML = html;
+        }
+
+        function renderBond() {
+            var html = '<div class="card">';
+            html += '<div style="color:var(--pink); text-align:center; font-size:16px;">KING TATE & HAILEY</div>';
+            html += '<div style="text-align:center; font-size:13px; margin:12px 0;">Taking it slow. Showing up. No conflict. One genuine moment at a time.</div>';
+            html += '</div>';
+            
+            html += createQuest("Morning check-in with Hailey — 2 min present", "haileymorning");
+            html += createQuest("One unprompted genuine moment today", "genuine");
+            html += createQuest("No grievances in front of the boys", "nogriev");
+            document.getElementById("content-area").innerHTML = html;
+        }
+
+        function renderVault() {
+            var html = '<div class="card">';
+            html += '<div style="color:var(--green);">Total Revenue Logged: $2,000</div>';
+            html += '<div>60% Operating: $1,200</div>';
+            html += '<div>30% Savings: $600</div>';
+            html += '<div>10% Give: $200</div>';
+            html += '</div>';
+            
+            html += '<div class="card">';
+            html += '<div>Ivy Green Fund: $' + S.ivyGreenSaved + ' / $4000</div>';
+            html += '<div class="progress-bar"><div class="progress-fill" style="width:' + Math.min(100, (S.ivyGreenSaved/4000)*100) + '%"></div></div>';
+            html += '<button onclick="addToIvy()" style="margin-top:12px;width:100%;">ADD AMOUNT TO IVY GREEN</button>';
+            html += '</div>';
+            
+            html += '<div class="card">';
+            html += '<div>Dad Retirement Fund: $' + S.dadRetirement + '</div>';
+            html += '<button onclick="addToDad()" style="margin-top:12px;width:100%;">ADD TO DAD FUND</button>';
+            html += '</div>';
+            
+            document.getElementById("content-area").innerHTML = html;
+        }
+
+        function addToIvy() {
+            var amt = prompt("Amount to add to Ivy Green ($)?", "500");
+            if (amt) {
+                S.ivyGreenSaved = (S.ivyGreenSaved||0) + parseInt(amt);
+                saveState();
+                renderHunterCard();
+                renderCurrentTab();
+            }
+        }
+
+        function addToDad() {
+            var amt = prompt("Amount to add to Dad Retirement ($)?", "200");
+            if (amt) {
+                S.dadRetirement = (S.dadRetirement||0) + parseInt(amt);
+                saveState();
+                renderHunterCard();
+                renderCurrentTab();
+            }
+        }
+
+        function renderCode() {
+            var html = '<div style="color:var(--purple);margin-bottom:16px;">THE 10 LAWS</div>';
+            html += '<div class="card">Law I: Zero excuses.<br>Law II: Sons come first.<br>Law X: Show up especially when it’s hard.</div>';
+            html += createQuest("I made zero excuses today — Law I", "law1");
+            html += createQuest("I showed up fully for Amour and Sire — Law II", "law2");
+            document.getElementById("content-area").innerHTML = html;
+        }
+
+        function renderJournal() {
+            var html = '<div style="color:var(--mana);margin-bottom:12px;">JOURNAL</div>';
+            html += '<textarea id="journal-entry" style="width:100%;height:180px;margin-bottom:12px;" placeholder="Write to Amour and Sire..."></textarea>';
+            html += '<button onclick="saveJournal()" style="width:100%;">SAVE ENTRY</button>';
+            html += '<div style="margin-top:30px; font-size:13px; color:#888;">Today’s prompt: What would the Shadow Monarch version of you do today that you’re avoiding?</div>';
+            document.getElementById("content-area").innerHTML = html;
+        }
+
+        function saveJournal() {
+            var entry = document.getElementById("journal-entry").value;
+            if (entry) {
+                alert("Journal saved for Amour and Sire.");
+                S.journalEntries = S.journalEntries || [];
+                S.journalEntries.unshift({date: getTodayKey(), text: entry});
+                saveState();
+            }
+        }
+
+        function renderSovereign() {
+            var html = '<div style="text-align:center; font-size:18px; color:var(--gold); margin-bottom:20px;">SOVEREIGN MINDSET</div>';
+            html += '<div class="card">"I am King Tate. I build empires for Amour and Sire and nothing will stop me."</div>';
+            html += '<div style="margin:20px 0; color:var(--purple);">Daily Rating (1-10)</div>';
+            html += '<div style="display:flex; gap:8px; justify-content:center;">';
+            for (var i = 1; i <= 10; i++) {
+                html += '<button onclick="setDailyRating(' + i + ')">' + i + '</button>';
+            }
+            html += '</div>';
+            document.getElementById("content-area").innerHTML = html;
+        }
+
+        function setDailyRating(val) {
+            S.dailyRating = val;
+            saveState();
+            alert("Sovereign rating " + val + "/10 recorded.");
+        }
+
+        function renderCurrentTab() {
+            if (currentTab === "BRIEFING") renderBriefing();
+            else if (currentTab === "THE HUNT") renderHunt();
+            else if (currentTab === "EMPIRE") renderEmpire();
+            else if (currentTab === "BODY") renderBody();
+            else if (currentTab === "MIND") renderMind();
+            else if (currentTab === "LEGACY") renderLegacy();
+            else if (currentTab === "BOND") renderBond();
+            else if (currentTab === "VAULT") renderVault();
+            else if (currentTab === "THE CODE") renderCode();
+            else if (currentTab === "JOURNAL") renderJournal();
+            else if (currentTab === "SOVEREIGN") renderSovereign();
+            else {
+                document.getElementById("content-area").innerHTML = '<div style="text-align:center;padding-top:100px;color:#555;">Tab ready — full system loaded.</div>';
+            }
+        }
+
+        function initErrorHandler() {
+            window.onerror = function(msg, url, line) {
+                var bar = document.getElementById("error-bar");
+                bar.style.display = "block";
+                bar.innerHTML = "ERROR: " + msg + " (line " + line + ")";
+                setTimeout(function(){ bar.style.display = "none"; }, 6000);
+                return false;
+            };
+        }
+
+        function runLoadingSequence() {
+            var loader = document.getElementById("loader");
+            var progress = document.getElementById("loader-progress");
+            var quoteEl = document.getElementById("daily-quote");
+            
+            var day = new Date().getDay();
+            quoteEl.innerHTML = dailyQuotes[day % dailyQuotes.length];
+            
+            progress.style.width = "100%";
+            
+            setTimeout(function() {
+                loader.style.opacity = "0";
+                setTimeout(function() {
+                    loader.style.display = "none";
+                }, 600);
+            }, 3200);
+            
+            loader.addEventListener("click", function() {
+                loader.style.opacity = "0";
+                setTimeout(function(){ loader.style.display = "none"; }, 300);
+            });
+        }
+
+        function init() {
+            try { loadState(); } catch(e) { console.warn("Load failed"); }
+            
+            initErrorHandler();
+            renderHunterCard();
+            renderTabBar();
+            renderBottomNav();
+            renderCurrentTab();
+            runLoadingSequence();
+            
+            console.log("%cSOVEREIGN FULL BUILD LOADED — For King Tate, Amour & Sire", "color:#7000ff; font-family:Orbitron; font-size:13px;");
+        }
+
+        window.switchTab = switchTab;
+        window.addDM = addDM;
+        window.resetDM = resetDM;
+        window.toggleQuest = toggleQuest;
+        window.setEnergy = setEnergy;
+        window.lockInDay = lockInDay;
+        window.addToIvy = addToIvy;
+        window.addToDad = addToDad;
+        window.saveJournal = saveJournal;
+        window.setDailyRating = setDailyRating;
+
+        document.addEventListener("DOMContentLoaded", init);
+    </script>
+</body>
+</html>
